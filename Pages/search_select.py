@@ -1,22 +1,26 @@
 import random
+import re
+from playwright.sync_api import expect
+
 class SearchSelect:
     def __init__(self, page):
         self.page = page
         self.search_box= page.locator("//input[@id='Search-In-Modal']").nth(0)
         self.cart_button= page.get_by_role("button", name="Add to Cart")
     def search(self, keyword):
-        self.page.goto("https://www.giva.co/")
+        self.page.goto("https://www.giva.co/", wait_until="domcontentloaded")
         self.search_box.fill(keyword)
         self.search_box.press("Enter")
 
-        self.page.wait_for_load_state("domcontentloaded")
+        self.page.wait_for_url(re.compile(r"/search\?q="), wait_until="domcontentloaded")
 
     def select(self):
         self.cart_button = self.page.get_by_role(
             "button", name="Add to Cart"
         )
 
-        self.cart_button.first.wait_for(state="visible")
+        # Products render progressively, so wait until at least two can be picked
+        expect(self.cart_button.nth(1)).to_be_visible()
         count = self.cart_button.count()
         # Added buttons turn into "View Cart", so click from the highest index down to keep the rest in place
         indexes = sorted(random.sample(range(count), 2), reverse=True)
@@ -26,9 +30,8 @@ class SearchSelect:
             ):
                 self.cart_button.nth(index).click()
     def cart_verify(self):
-        self.page.goto("https://www.giva.co/cart")
+        self.page.goto("https://www.giva.co/cart", wait_until="domcontentloaded")
         items = self.page.locator("h1.body-small-adaptive")
-        items.first.wait_for(state="visible")
+        expect(items).to_have_count(2)
         added_items = items.all_inner_texts()
         print(added_items)
-        assert len(added_items) == 2, f"Expected 2 items in cart, found {len(added_items)}: {added_items}"
