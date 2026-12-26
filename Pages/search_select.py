@@ -18,10 +18,17 @@ class SearchSelect:
 
         self.cart_button.first.wait_for(state="visible")
         count = self.cart_button.count()
-        indexes = random.sample(range(count), 2)
+        # Added buttons turn into "View Cart", so click from the highest index down to keep the rest in place
+        indexes = sorted(random.sample(range(count), 2), reverse=True)
         for index in indexes:
-            self.cart_button.nth(index).click()
+            with self.page.expect_response(
+                lambda r: "/api/store-front/cart" in r.url and r.request.method == "POST"
+            ):
+                self.cart_button.nth(index).click()
     def cart_verify(self):
         self.page.goto("https://www.giva.co/cart")
-        added_items = self.page.locator("h1.body-small-adaptive").inner_text()
+        items = self.page.locator("h1.body-small-adaptive")
+        items.first.wait_for(state="visible")
+        added_items = items.all_inner_texts()
         print(added_items)
+        assert len(added_items) == 2, f"Expected 2 items in cart, found {len(added_items)}: {added_items}"

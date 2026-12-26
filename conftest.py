@@ -1,10 +1,16 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
+# giva.co does not render products for the default "HeadlessChrome" user agent
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36"
+)
+
 @pytest.fixture(scope="session")
 def browser():
     playwright= sync_playwright().start()
-    browser = playwright.chromium.launch(headless= False)
+    browser = playwright.chromium.launch(headless=True)
     yield browser
     # browser.close()
     # playwright.stop()
@@ -12,7 +18,7 @@ def browser():
 # Single-user fixture
 @pytest.fixture(scope="function")
 def page(browser):
-    context = browser.new_context()
+    context = browser.new_context(user_agent=USER_AGENT)
     page = context.new_page()
 
     yield page
@@ -23,8 +29,8 @@ def page(browser):
 
 @pytest.fixture(scope="function")
 def user_sessions(browser):
-    context1= browser.new_context()
-    context2 = browser.new_context()
+    context1= browser.new_context(user_agent=USER_AGENT)
+    context2 = browser.new_context(user_agent=USER_AGENT)
 
     yield context1 , context2
     context1.close()
