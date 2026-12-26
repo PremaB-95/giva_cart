@@ -21,6 +21,8 @@ class SearchSelect:
 
         # Products render progressively, so wait until at least two can be picked
         expect(self.cart_button.nth(1)).to_be_visible()
+        # Buttons render before their click handlers are attached; clicks are ignored until the page has loaded
+        self.page.wait_for_load_state("load")
         count = self.cart_button.count()
         # Added buttons turn into "View Cart", so click from the highest index down to keep the rest in place
         indexes = sorted(random.sample(range(count), 2), reverse=True)
