@@ -1,6 +1,7 @@
 import random
 import re
 from playwright.sync_api import expect
+import time
 
 class SearchSelect:
     def __init__(self, page):
@@ -35,5 +36,23 @@ class SearchSelect:
         self.page.goto("https://www.giva.co/cart", wait_until="domcontentloaded")
         items = self.page.locator("h1.body-small-adaptive")
         expect(items).to_have_count(2)
+        time.sleep(30)
         added_items = items.all_inner_texts()
         print(added_items)
+    def verify_amount(self):
+        item_prices= self.page.locator("//span[@class='font-semibold md:text-lg']").all_inner_texts()
+        amounts = [
+            float(re.sub(r"[^\d.]", "", price))
+            for price in item_prices
+        ]
+        total_amount = sum(amounts)
+        coupon_discount = self.page.locator(
+            "//div[contains(@class,'justify-between')][.//span[text()='Coupon Applied']]//span[contains(@class,'text-[#1BAB80]')]"
+        ).inner_text()
+
+        coupon_discount = float(re.sub(r"[^\d.]", "", coupon_discount))
+
+        est_total1= self.page.locator("//span[@class='flex items-center gap-1 justify-end']").inner_text()
+        est_total = float(re.sub(r"[^\d.]", "", est_total1))
+        actual_total= total_amount - coupon_discount
+        assert actual_total == est_total
