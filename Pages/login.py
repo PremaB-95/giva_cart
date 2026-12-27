@@ -19,4 +19,4 @@ class Login:
         otp = input("Enter the OTP: ")
         self.page.locator("//input[@autocomplete='one-time-code']").fill(otp)
         self.page.locator("//button[text()='Verify']").click()
-        expect(self.page.locator("#otp-error").to_be_visible())
+        expect(self.page.locator("//p[@id='otp-error']")).to_have_text("Incorrect OTP, please try again")
