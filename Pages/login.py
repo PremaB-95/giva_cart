@@ -12,4 +12,5 @@ class Login:
         otp = input("Enter the OTP: ")
         self.page.locator("//input[@autocomplete='one-time-code']").fill(otp)
         self.page.locator("//button[text()='Verify']").click()
+        self.page.locator("//div[@id='icon-account']").click()
         expect(self.page).to_have_url("https://www.giva.co/user/personal-info")
