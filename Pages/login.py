@@ -1,3 +1,4 @@
+from playwright.sync_api import sync_playwright, expect
 class Login:
     def __init__(self, page):
         self.page = page
@@ -11,3 +12,4 @@ class Login:
         otp = input("Enter the OTP: ")
         self.page.locator("//input[@autocomplete='one-time-code']").fill(otp)
         self.page.locator("//button[text()='Verify']").click()
+        expect(self.page).to_have_url("https://www.giva.co/user/personal-info")
